@@ -12,7 +12,8 @@ Sigue la estructura del curso: `routes → controllers → models`, validación 
    - `03_partidos.sql` (fecha dentro de la temporada también al modificar, goles no negativos)
    - `04_futbolistas.sql` (nombres con más letras, funciones de entrenador que faltaban, validación de negativos)
    - `05_estadisticas_partido.sql` (solo jugadores de los equipos del partido, función de eliminar)
-   - `06_correccion_datos_y_reglas.sql` (corrige datos inconsistentes y reglas; ver el encabezado del archivo, cada cambio explica cómo deshacerlo)
+   - `06_correccion_datos_y_reglas.sql` (corrige datos inconsistentes y reglas; cada cambio explica cómo deshacerlo)
+   - `07_usuarios.sql` (rol obligatorio y válido, nombres únicos, siempre debe quedar un ADMIN)
 
    **Haz una copia de seguridad antes del 06**, porque modifica datos:
    `C:\yoo\programas\bin\pg_dump -U postgres -F c -f backup_antes_06.backup proyecto2`
@@ -22,7 +23,8 @@ Sigue la estructura del curso: `routes → controllers → models`, validación 
 ## Módulos disponibles
 | Ruta | Descripción |
 |---|---|
-| `/auth` | login y sesión |
+| `/auth` | login, sesión y cambio de la propia contraseña (`PATCH /auth/password`) |
+| `/usuarios` | Gestión de cuentas (solo ADMIN): crear, modificar rol/nombre/contraseña y eliminar |
 | `/equipos` | CRUD de equipos |
 | `/estadios` | CRUD de estadios (`?q=` para buscar/autocompletar) |
 | `/temporadas` | CRUD de temporadas (fechas `AAAA-MM-DD`) |
@@ -41,6 +43,11 @@ Eliminar un equipo, estadio o temporada con partidos registrados, o un jugador c
 - `USER`: solo consulta. `ADMIN`: consulta, crea, modifica y elimina.
 - Las contraseñas se comparan con SHA-256 (columna `usuarios.contrasena`) para que la app de Java siga funcionando.
   Cuando se retire la app de Java, solo hay que cambiar `utils/passwords.js` a bcrypt.
+
+## Sesiones y seguridad
+- Cada petición comprueba en la base que el usuario siga existiendo: si se elimina, cambia de rol o cambia de contraseña, sus tokens anteriores dejan de valer al instante.
+- Tras 5 intentos fallidos de login (por IP y usuario) se bloquea durante 15 minutos (código 429).
+- La contraseña nunca se devuelve en ninguna respuesta.
 
 ## Formato de errores (para el frontend)
 ```json
