@@ -1,4 +1,4 @@
-﻿-- =====================================================================
+-- =====================================================================
 -- 04_futbolistas.sql  -  Reglas y funciones para futbolistas
 -- Se puede ejecutar varias veces. Ejecutar DESPUES de 01, 02 y 03.
 --   psql -U postgres -d proyecto2 -f sql/04_futbolistas.sql
@@ -53,4 +53,4 @@ $$;
 -- 4) OPCIONAL (no se ejecuta solo): tres jugadores (DEL3, DEF56, DEL12) tienen guardado un
 --    promedio de goles que no coincide con goles/partidos. La API ya lo calcula bien al
 --    mostrarlo; esta linea corrige tambien el dato guardado. Quita los "--" si quieres:
- UPDATE public.jugador SET goles = goles;
+-- UPDATE public.jugador SET goles = goles;

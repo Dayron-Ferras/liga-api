@@ -9,8 +9,8 @@ POST {{host}}/auth/login
 Content-Type: application/json
 
 {
-  "nombre": "Viko",
-  "contrasena": "123"
+  "nombre": "Dayron",
+  "contrasena": "11111111"
 }
 
 ### Guarda el token de la respuesta anterior
@@ -325,3 +325,52 @@ Content-Type: application/json
 ### Eliminar la estadística (solo ADMIN)
 DELETE {{host}}/partidos/PART1/estadisticas/JUG011
 Authorization: Bearer {{token}}
+
+# =====================  USUARIOS  =====================
+# Gestión de cuentas: solo ADMIN. La contraseña nunca se devuelve.
+# Reglas: nombre de 3 a 50 caracteres (sin repetirse, aunque cambien mayúsculas), contraseña de al menos 8,
+# rol ADMIN o USER (por defecto USER). Siempre debe quedar un ADMIN, y no puedes eliminar tu propia cuenta.
+
+### Listar usuarios (filtros opcionales: rol y q)
+GET {{host}}/usuarios?
+Authorization: Bearer {{token}}
+
+### Un usuario
+GET {{host}}/usuarios/8
+Authorization: Bearer {{token}}
+
+### Crear usuario
+POST {{host}}/usuarios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Dayron",
+  "contrasena": "11111111",
+  "rol": "USER"
+}
+
+### Modificar usuario (nombre, rol y/o contraseña). Los cambios de rol o contraseña anulan sus sesiones anteriores
+PATCH {{host}}/usuarios/13
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "rol": "ADMIN"
+}
+
+### Eliminar usuario
+DELETE {{host}}/usuarios/8
+Authorization: Bearer {{token}}
+
+# =====================  CONTRASEÑA PROPIA (cualquier usuario con sesión)  =====================
+
+### Cambiar mi contraseña. Devuelve un token nuevo; el anterior deja de valer
+PATCH {{host}}/auth/password
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "contrasena_actual": "123",
+  "contrasena_nueva": "11111111"
+}

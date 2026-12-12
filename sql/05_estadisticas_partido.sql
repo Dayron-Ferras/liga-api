@@ -1,4 +1,4 @@
-﻿-- =====================================================================
+-- =====================================================================
 -- 05_estadisticas_partido.sql  -  Reglas para estadisticas por partido
 -- Se puede ejecutar varias veces. Ejecutar DESPUES de 01 a 04.
 --   psql -U postgres -d proyecto2 -f sql/05_estadisticas_partido.sql
@@ -53,7 +53,7 @@ CREATE TRIGGER trigger_valida_jugador_en_partido
 -- 3) CONSULTA INFORMATIVA (no cambia nada): partidos cuyas asistencias de un equipo
 --    superan sus goles. Cada gol tiene como maximo una asistencia, asi que estos
 --    datos son sospechosos. Ejecutala si quieres ver cuales son:
-SELECT id_partido, equipo_local, goles_local, asistencias_local,
-       equipo_visitante, goles_visitante, asistencias_visitante
- FROM informacion_partido
- WHERE asistencias_local > goles_local OR asistencias_visitante > goles_visitante;
+-- SELECT id_partido, equipo_local, goles_local, asistencias_local,
+--        equipo_visitante, goles_visitante, asistencias_visitante
+-- FROM informacion_partido
+-- WHERE asistencias_local > goles_local OR asistencias_visitante > goles_visitante;

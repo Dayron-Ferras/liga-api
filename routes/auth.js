@@ -7,3 +7,4 @@ export const authRouter = Router()
 
 authRouter.post('/login', asyncHandler(AuthController.login))
 authRouter.get('/me', authenticate, asyncHandler(AuthController.me))
+authRouter.patch('/password', authenticate, asyncHandler(AuthController.cambiarPassword))

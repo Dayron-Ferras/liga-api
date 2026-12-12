@@ -5,6 +5,7 @@ import { pool } from './config/db.js'
 import { corsMiddleware } from './middlewares/cors.js'
 import { errorHandler, notFound } from './middlewares/errorHandler.js'
 import { authRouter } from './routes/auth.js'
+import { usuariosRouter } from './routes/usuarios.js'
 import { equiposRouter } from './routes/equipos.js'
 import { estadiosRouter } from './routes/estadios.js'
 import { temporadasRouter } from './routes/temporadas.js'
@@ -28,6 +29,7 @@ app.get('/health', async (req, res, next) => {
 })
 
 app.use('/auth', authRouter)
+app.use('/usuarios', usuariosRouter)
 app.use('/equipos', equiposRouter)
 app.use('/estadios', estadiosRouter)
 app.use('/temporadas', temporadasRouter)
