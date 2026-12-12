@@ -1,0 +1,23 @@
+{
+  "name": "liga-futbol-api",
+  "description": "API REST de la liga de fútbol (proyecto de Programación Web)",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "dependencies": {
+    "cors": "2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.18.2",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.11.3",
+    "zod": "3.21.4"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}

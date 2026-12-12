@@ -1,0 +1,45 @@
+import express from 'express'
+import helmet from 'helmet'
+import { env } from './config/env.js'
+import { pool } from './config/db.js'
+import { corsMiddleware } from './middlewares/cors.js'
+import { errorHandler, notFound } from './middlewares/errorHandler.js'
+import { authRouter } from './routes/auth.js'
+import { equiposRouter } from './routes/equipos.js'
+import { estadiosRouter } from './routes/estadios.js'
+import { temporadasRouter } from './routes/temporadas.js'
+import { partidosRouter } from './routes/partidos.js'
+import { estadisticasRouter } from './routes/estadisticas.js'
+import { futbolistasRouter } from './routes/futbolistas.js'
+import { jugadoresRouter } from './routes/jugadores.js'
+import { entrenadoresRouter } from './routes/entrenadores.js'
+
+const app = express()
+app.disable('x-powered-by')
+app.use(helmet())
+app.use(express.json({ limit: '100kb' }))
+app.use(corsMiddleware())
+
+app.get('/health', async (req, res, next) => {
+  try {
+    await pool.query('SELECT 1')
+    res.json({ status: 'ok', baseDeDatos: 'conectada' })
+  } catch (e) { next(e) }
+})
+
+app.use('/auth', authRouter)
+app.use('/equipos', equiposRouter)
+app.use('/estadios', estadiosRouter)
+app.use('/temporadas', temporadasRouter)
+app.use('/partidos/:idPartido/estadisticas', estadisticasRouter)
+app.use('/partidos', partidosRouter)
+app.use('/futbolistas', futbolistasRouter)
+app.use('/jugadores', jugadoresRouter)
+app.use('/entrenadores', entrenadoresRouter)
+
+app.use(notFound)
+app.use(errorHandler)
+
+app.listen(env.PORT, () => {
+  console.log(`API escuchando en http://localhost:${env.PORT}`)
+})

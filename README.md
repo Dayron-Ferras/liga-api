@@ -1,0 +1,56 @@
+# API de la Liga de Fútbol
+
+Backend en Node.js + Express + PostgreSQL (base de datos `proyecto2`).
+Sigue la estructura del curso: `routes → controllers → models`, validación con `zod` y middleware `cors`.
+
+## Puesta en marcha
+1. Instalar dependencias: `npm install`
+2. Copiar `.env.example` a `.env` y rellenar los valores (contraseña de PostgreSQL y `JWT_SECRET`).
+3. Ejecutar **en orden** los scripts de `sql/` sobre `proyecto2` (pgAdmin → Query Tool, o `psql -U postgres -d proyecto2 -f sql/01_mejoras.sql`). Se pueden repetir sin problema:
+   - `01_mejoras.sql` (nombres con tildes, eliminar equipos)
+   - `02_estadios_temporadas.sql` (renombrar/eliminar estadios, reglas de temporadas)
+   - `03_partidos.sql` (fecha dentro de la temporada también al modificar, goles no negativos)
+   - `04_futbolistas.sql` (nombres con más letras, funciones de entrenador que faltaban, validación de negativos)
+   - `05_estadisticas_partido.sql` (solo jugadores de los equipos del partido, función de eliminar)
+   - `06_correccion_datos_y_reglas.sql` (corrige datos inconsistentes y reglas; ver el encabezado del archivo, cada cambio explica cómo deshacerlo)
+
+   **Haz una copia de seguridad antes del 06**, porque modifica datos:
+   `C:\yoo\programas\bin\pg_dump -U postgres -F c -f backup_antes_06.backup proyecto2`
+4. Arrancar: `npm run dev` (con recarga) o `npm start`.
+5. Probar con `api.http` (extensión *REST Client* de VS Code) o abrir `http://localhost:1234/health`.
+
+## Módulos disponibles
+| Ruta | Descripción |
+|---|---|
+| `/auth` | login y sesión |
+| `/equipos` | CRUD de equipos |
+| `/estadios` | CRUD de estadios (`?q=` para buscar/autocompletar) |
+| `/temporadas` | CRUD de temporadas (fechas `AAAA-MM-DD`) |
+| `/partidos` | CRUD de partidos; filtros `temporada, equipo, rival, local, visitante, estadio, fecha, desde, hasta`; el detalle incluye los jugadores con estadísticas |
+| `/futbolistas` | Lectura de jugadores y entrenadores (`tipo, equipo, posicion, q`); el detalle incluye las estadísticas de su posición |
+| `/jugadores` | Alta, modificación y baja de jugadores (solo ADMIN); cada posición tiene sus propias estadísticas |
+| `/entrenadores` | Alta, modificación y baja de entrenadores (solo ADMIN) |
+| `/partidos/:id/estadisticas` | Goles y asistencias de cada jugador en un partido (relación muchos a muchos); escritura solo ADMIN |
+| `/futbolistas/:id/estadisticas` | Historial de un jugador partido a partido, con totales |
+
+Eliminar un equipo, estadio o temporada con partidos registrados, o un jugador con estadísticas en partidos, devuelve **409**: el historial no se borra.
+
+## Autenticación y roles
+- `POST /auth/login` con `{ "nombre", "contrasena" }` devuelve un token.
+- Las demás rutas exigen la cabecera `Authorization: Bearer <token>`.
+- `USER`: solo consulta. `ADMIN`: consulta, crea, modifica y elimina.
+- Las contraseñas se comparan con SHA-256 (columna `usuarios.contrasena`) para que la app de Java siga funcionando.
+  Cuando se retire la app de Java, solo hay que cambiar `utils/passwords.js` a bcrypt.
+
+## Formato de errores (para el frontend)
+```json
+{ "code": "VALIDATION_ERROR", "message": "Datos inválidos", "errors": [{ "campo": "mascota", "mensaje": "..." }] }
+```
+Códigos HTTP: 400 datos inválidos, 401 sin sesión, 403 sin permiso, 404 no existe, 409 duplicado o en uso, 500 error interno.
+`code` es estable: el frontend puede usarlo para traducir el mensaje.
+
+## Cómo añadir un módulo nuevo
+Copiar el patrón de `equipos`: `schemas/x.js` → `models/x.js` → `controllers/x.js` → `routes/x.js` y registrar la ruta en `app.js`.
+
+## Pendiente de seguridad en tu PostgreSQL local
+Si cambiaste `pg_hba.conf` a `trust` para recuperar la contraseña, vuelve a `md5` y reinicia el servicio.

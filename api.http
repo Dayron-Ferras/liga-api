@@ -1,0 +1,327 @@
+@host = http://localhost:1234
+
+### Estado del servidor y de la base de datos
+GET {{host}}/health
+
+### 1) Iniciar sesión (cambia usuario y contraseña por los tuyos)
+# @name login
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "nombre": "Viko",
+  "contrasena": "123"
+}
+
+### Guarda el token de la respuesta anterior
+@token = {{login.response.body.token}}
+
+### Quién soy
+GET {{host}}/auth/me
+Authorization: Bearer {{token}}
+
+### Listar equipos (USER y ADMIN)
+GET {{host}}/equipos
+Authorization: Bearer {{token}}
+
+### Filtrar equipos por provincia (coincidencia exacta, sin distinguir mayúsculas)
+GET {{host}}/equipos?provincia=Madrid
+Authorization: Bearer {{token}}
+
+### Un equipo (el nombre va codificado: espacio = %20)
+GET {{host}}/equipos/Real%20Madrid
+Authorization: Bearer {{token}}
+
+### Crear equipo (solo ADMIN)
+POST {{host}}/equipos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre_equipo": "Equipo de Prueba",
+  "campeonatos_participados": 10,
+  "campeonatos_ganados": 2,
+  "mascota": "Oso",
+  "provincia": "Madrid"
+}
+
+### Modificar equipo (solo ADMIN; envía solo lo que cambia)
+PATCH {{host}}/equipos/Equipo%20de%20Prueba
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "mascota": "Lobo"
+}
+
+### Eliminar equipo (solo ADMIN)
+DELETE {{host}}/equipos/Equipo%20de%20Prueba
+Authorization: Bearer {{token}}
+
+# =====================  ESTADIOS  =====================
+
+### Listar estadios (incluye total_partidos)
+GET {{host}}/estadios
+Authorization: Bearer {{token}}
+
+### Buscar / autocompletar por parte del nombre
+GET {{host}}/estadios?q=camp
+Authorization: Bearer {{token}}
+
+### Un estadio
+GET {{host}}/estadios/Camp%20Nou
+Authorization: Bearer {{token}}
+
+### Crear estadio (solo ADMIN)
+POST {{host}}/estadios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Estadio de Prueba",
+  "capacidad_max": 5000
+}
+
+### Modificar estadio (solo ADMIN; también se puede cambiar el nombre)
+PATCH {{host}}/estadios/Estadio%20de%20Prueba
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "capacidad_max": 6000,
+  "audiencia_total": 100
+}
+
+### Eliminar estadio (solo ADMIN; falla con 409 si tiene partidos)
+DELETE {{host}}/estadios/Estadio%20de%20Prueba
+Authorization: Bearer {{token}}
+
+# =====================  TEMPORADAS  =====================
+
+### Listar temporadas (la más reciente primero)
+GET {{host}}/temporadas
+Authorization: Bearer {{token}}
+
+### Una temporada
+GET {{host}}/temporadas/2023
+Authorization: Bearer {{token}}
+
+### Crear temporada (solo ADMIN; fechas AAAA-MM-DD)
+POST {{host}}/temporadas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id_temporada": 2030,
+  "fecha_inicio": "2030-01-01",
+  "fecha_fin": "2030-12-31"
+}
+
+### Modificar fechas (solo ADMIN)
+PATCH {{host}}/temporadas/2030
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "fecha_fin": "2031-06-30"
+}
+
+### Eliminar temporada (solo ADMIN; falla con 409 si tiene partidos)
+DELETE {{host}}/temporadas/2030
+Authorization: Bearer {{token}}
+
+# =====================  PARTIDOS  =====================
+
+### Listar partidos (más recientes primero)
+GET {{host}}/partidos
+Authorization: Bearer {{token}}
+
+### Partidos de un equipo (como local o visitante)
+GET {{host}}/partidos?equipo=Real%20Madrid
+Authorization: Bearer {{token}}
+
+### Partidos entre dos equipos (da igual quién sea el local)
+GET {{host}}/partidos?equipo=Barcelona&rival=Real%20Madrid
+Authorization: Bearer {{token}}
+
+### Partidos de una fecha en un estadio
+GET {{host}}/partidos?fecha=2023-08-20&estadio=Camp%20Nou
+Authorization: Bearer {{token}}
+
+### Partidos de una temporada, o entre dos fechas
+GET {{host}}/partidos?temporada=2023&desde=2023-09-01&hasta=2023-09-30
+Authorization: Bearer {{token}}
+
+### Detalle de un partido (incluye los jugadores con estadísticas)
+GET {{host}}/partidos/PART1
+Authorization: Bearer {{token}}
+
+### Crear partido (solo ADMIN). "resultado" se calcula solo a partir de los goles
+POST {{host}}/partidos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id_partido": "PART20",
+  "fecha": "2023-10-01",
+  "id_temporada": 2023,
+  "nombre_estadio": "Anfield",
+  "equipo_local": "Ajax",
+  "equipo_visitante": "PSG",
+  "goles_local": 2,
+  "goles_visitante": 1,
+  "asistencias_local": 1,
+  "asistencias_visitante": 0
+}
+
+### Modificar partido (solo ADMIN; envía solo lo que cambia)
+PATCH {{host}}/partidos/PART20
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "goles_local": 3,
+  "asistencias_local": 2
+}
+
+### Eliminar partido (solo ADMIN; borra también sus estadísticas por jugador)
+DELETE {{host}}/partidos/PART20
+Authorization: Bearer {{token}}
+
+# =====================  FUTBOLISTAS (lectura: USER y ADMIN)  =====================
+
+### Todos los futbolistas (jugadores y entrenadores)
+GET {{host}}/futbolistas
+Authorization: Bearer {{token}}
+
+### Solo jugadores de un equipo
+GET {{host}}/futbolistas?tipo=JUGADOR&equipo=Real%20Madrid
+Authorization: Bearer {{token}}
+
+### Por posición
+GET {{host}}/futbolistas?posicion=PORTERO
+Authorization: Bearer {{token}}
+
+### Buscar / autocompletar por parte del nombre
+GET {{host}}/futbolistas?q=mes
+Authorization: Bearer {{token}}
+
+### Detalle (incluye las estadísticas propias de su posición)
+GET {{host}}/futbolistas/DEL12
+Authorization: Bearer {{token}}
+
+# =====================  JUGADORES (escritura: solo ADMIN)  =====================
+# Posiciones y sus estadísticas propias:
+#   DELANTERO: tiros_puerta | CENTROCAMPISTA: pases_completos, intercepciones
+#   DEFENSA: entradas, bloqueos | PORTERO: atajadas, goles_encajados
+
+### Crear jugador (delantero)
+POST {{host}}/jugadores
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id_futbolista": "JUG900",
+  "nombre": "Jugador de Prueba",
+  "numero": 50,
+  "edad": 22,
+  "id_equipo": "Ajax",
+  "posicion": "DELANTERO",
+  "partidos_jugados": 10,
+  "goles": 4,
+  "asistencias": 2,
+  "tiros_puerta": 15
+}
+
+### Modificar jugador (envía solo lo que cambia)
+PATCH {{host}}/jugadores/JUG900
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "goles": 6,
+  "tiros_puerta": 20
+}
+
+### Cambiar de posición (las estadísticas de la posición nueva empiezan en 0 si no se envían)
+PATCH {{host}}/jugadores/JUG900
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "posicion": "CENTROCAMPISTA",
+  "pases_completos": 120
+}
+
+### Eliminar jugador (409 si tiene estadísticas en partidos)
+DELETE {{host}}/jugadores/JUG900
+Authorization: Bearer {{token}}
+
+# =====================  ENTRENADORES (escritura: solo ADMIN)  =====================
+
+### Crear entrenador (el número es opcional)
+POST {{host}}/entrenadores
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id_futbolista": "ent_prueba",
+  "nombre": "Entrenador de Prueba",
+  "edad": 45,
+  "id_equipo": "Ajax",
+  "anios_exp": 7
+}
+
+### Modificar entrenador
+PATCH {{host}}/entrenadores/ent_prueba
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "anios_exp": 8
+}
+
+### Eliminar entrenador
+DELETE {{host}}/entrenadores/ent_prueba
+Authorization: Bearer {{token}}
+
+# =====================  ESTADÍSTICAS POR PARTIDO  =====================
+# Relación muchos a muchos jugador–partido. Lectura: USER y ADMIN. Escritura: solo ADMIN.
+# Reglas: solo jugadores (no entrenadores), de uno de los dos equipos del partido, y los jugadores
+# de un equipo no pueden sumar más goles ni asistencias que los que el partido registra para ese equipo.
+
+### Estadísticas de todos los jugadores en un partido
+GET {{host}}/partidos/PART1/estadisticas
+Authorization: Bearer {{token}}
+
+### Estadística de un jugador en un partido
+GET {{host}}/partidos/PART1/estadisticas/JUG000
+Authorization: Bearer {{token}}
+
+### Historial de un jugador (partido a partido, con totales)
+GET {{host}}/futbolistas/DEL12/estadisticas
+Authorization: Bearer {{token}}
+
+### Registrar estadísticas de un jugador en un partido (solo ADMIN)
+POST {{host}}/partidos/PART1/estadisticas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id_futbolista": "JUG011",
+  "goles": 0,
+  "asistencias": 0
+}
+
+### Modificar goles y/o asistencias (solo ADMIN)
+PATCH {{host}}/partidos/PART1/estadisticas/JUG011
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "goles": 1
+}
+
+### Eliminar la estadística (solo ADMIN)
+DELETE {{host}}/partidos/PART1/estadisticas/JUG011
+Authorization: Bearer {{token}}
