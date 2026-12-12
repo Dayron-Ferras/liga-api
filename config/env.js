@@ -16,5 +16,13 @@ export const env = {
   PORT: process.env.PORT ?? 1234,
   JWT_SECRET: process.env.JWT_SECRET,
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN ?? '8h',
+  // Correo: por defecto apunta al servidor de correo local de pruebas (npm run mail), que no necesita internet
+  SMTP_HOST: process.env.SMTP_HOST ?? 'localhost',
+  SMTP_PORT: Number(process.env.SMTP_PORT ?? 1025),
+  SMTP_SECURE: process.env.SMTP_SECURE === 'true',
+  SMTP_USER: process.env.SMTP_USER ?? '',
+  SMTP_PASS: process.env.SMTP_PASS ?? '',
+  SMTP_FROM: process.env.SMTP_FROM ?? 'Liga de Fútbol <liga@localhost>',
+  MAIL_WEB_PORT: Number(process.env.MAIL_WEB_PORT ?? 8025),
   CORS_ORIGINS: (process.env.CORS_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean)
 }

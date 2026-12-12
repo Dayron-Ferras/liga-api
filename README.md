@@ -4,7 +4,7 @@ Backend en Node.js + Express + PostgreSQL (base de datos `proyecto2`).
 Sigue la estructura del curso: `routes → controllers → models`, validación con `zod` y middleware `cors`.
 
 ## Puesta en marcha
-1. Instalar dependencias: `npm install`
+1. Instalar dependencias: `npm install` (esta versión añade `pdfkit`, `nodemailer`, `smtp-server`, `mailparser` y las fuentes `dejavu-fonts-ttf`, por lo que necesita internet una vez)
 2. Copiar `.env.example` a `.env` y rellenar los valores (contraseña de PostgreSQL y `JWT_SECRET`).
 3. Ejecutar **en orden** los scripts de `sql/` sobre `proyecto2` (pgAdmin → Query Tool, o `psql -U postgres -d proyecto2 -f sql/01_mejoras.sql`). Se pueden repetir sin problema:
    - `01_mejoras.sql` (nombres con tildes, eliminar equipos)
@@ -34,8 +34,16 @@ Sigue la estructura del curso: `routes → controllers → models`, validación 
 | `/entrenadores` | Alta, modificación y baja de entrenadores (solo ADMIN) |
 | `/partidos/:id/estadisticas` | Goles y asistencias de cada jugador en un partido (relación muchos a muchos); escritura solo ADMIN |
 | `/futbolistas/:id/estadisticas` | Historial de un jugador partido a partido, con totales |
+| `/reportes/:tipo` | Reportes `posiciones`, `all-stars`, `estado-equipo` y `partidos`. `?formato=json\|pdf` y `?lang=es\|en` (USER y ADMIN) |
+| `/reportes/enviar` | Envía un reporte en PDF por correo (máx. 10 por usuario y hora) |
 
 Eliminar un equipo, estadio o temporada con partidos registrados, o un jugador con estadísticas en partidos, devuelve **409**: el historial no se borra.
+
+## Reportes, PDF y correo
+- **Reportes** (cada uno cruza varias tablas): `posiciones` (equipo + partidos + temporada, `?temporada=`), `all-stars` (once ideal con las tablas por posición), `estado-equipo` (`?equipo=`: ficha, entrenador, plantilla, balance y partidos; `?temporada=` opcional) y `partidos` (los mismos filtros que `GET /partidos`).
+- **PDF**: añade `?formato=pdf` y la API descarga el archivo. `?lang=en` genera el PDF en inglés. Usa la fuente DejaVu (incluida en `node_modules`), así que funciona sin internet y con nombres como "Vlahović".
+- **Correo**: `POST /reportes/enviar` con `{ reporte, parametros, destinatario, asunto?, mensaje?, lang? }` genera el PDF y lo envía adjunto. Si el servidor de correo no responde devuelve 502 (`MAIL_UNAVAILABLE`).
+- **Defensa sin internet**: ejecuta `npm run mail` en otra terminal. Levanta un servidor SMTP local (puerto 1025) y una bandeja web en <http://localhost:8025> donde se ven los correos y se descargan los adjuntos. Los valores por defecto de `.env.example` ya apuntan ahí. Para un SMTP real, cambia las variables `SMTP_*` del `.env`.
 
 ## Autenticación y roles
 - `POST /auth/login` con `{ "nombre", "contrasena" }` devuelve un token.

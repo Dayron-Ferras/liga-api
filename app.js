@@ -14,6 +14,7 @@ import { estadisticasRouter } from './routes/estadisticas.js'
 import { futbolistasRouter } from './routes/futbolistas.js'
 import { jugadoresRouter } from './routes/jugadores.js'
 import { entrenadoresRouter } from './routes/entrenadores.js'
+import { reportesRouter } from './routes/reportes.js'
 
 const app = express()
 app.disable('x-powered-by')
@@ -38,6 +39,7 @@ app.use('/partidos', partidosRouter)
 app.use('/futbolistas', futbolistasRouter)
 app.use('/jugadores', jugadoresRouter)
 app.use('/entrenadores', entrenadoresRouter)
+app.use('/reportes', reportesRouter)
 
 app.use(notFound)
 app.use(errorHandler)
