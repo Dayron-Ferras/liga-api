@@ -1,3 +1,4 @@
+import { resolve } from 'node:path'
 import 'dotenv/config'
 
 // Falla al arrancar si falta algo crítico, en vez de fallar luego de forma rara.
@@ -24,5 +25,7 @@ export const env = {
   SMTP_PASS: process.env.SMTP_PASS ?? '',
   SMTP_FROM: process.env.SMTP_FROM ?? 'Liga de Fútbol <liga@localhost>',
   MAIL_WEB_PORT: Number(process.env.MAIL_WEB_PORT ?? 8025),
+  // Carpeta donde se guardan las imágenes subidas (se crea sola)
+  UPLOADS_DIR: resolve(process.env.UPLOADS_DIR ?? 'uploads'),
   CORS_ORIGINS: (process.env.CORS_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean)
 }

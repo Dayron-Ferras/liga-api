@@ -406,7 +406,7 @@ Content-Type: application/json
 
 {
   "reporte": "posiciones",
-  "parametros": { "temporada": 2023 },
+  "parametros": { "temporada": 2024 },
   "destinatario": "profesor@cujae.edu.cu",
   "asunto": "Tabla de posiciones",
   "mensaje": "Adjunto la tabla de posiciones.",
@@ -424,12 +424,43 @@ Content-Type: application/json
   "destinatario": "profesor@cujae.edu.cu"
 }
 
-###Enviar la ficha de All-Stars
+### Enviar la lista de All-Stars
 POST {{host}}/reportes/enviar
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
   "reporte": "all-stars",
+  
+
   "destinatario": "profesor@cujae.edu.cu"
 }
+
+
+
+# =====================  IMÁGENES (subir solo ADMIN; verlas es público)  =====================
+# Formatos: PNG, JPG y WEBP, máximo 2 MB. Se envía como multipart/form-data con el campo "imagen".
+# Las respuestas de equipos, futbolistas y estadios incluyen "imagen_url" (null si no tienen).
+# La imagen se muestra con <img src="{{host}}{imagen_url}">
+
+### Subir o reemplazar el escudo de un equipo
+PUT {{host}}/equipos/FC%20Barcelona/imagen
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=lim
+
+--lim
+Content-Disposition: form-data; name="imagen"; filename="escudo.png"
+Content-Type: image/png
+
+< C:\Users\yunio\Desktop\escudo.png
+--lim--
+
+### Quitar la imagen de un equipo
+DELETE {{host}}/equipos/FC%20Barcelona/imagen
+Authorization: Bearer {{token}}
+
+### Foto de un futbolista (jugador o entrenador): PUT/DELETE /futbolistas/:id/imagen
+### Foto de un estadio: PUT/DELETE /estadios/:nombre/imagen
+### Ver imagen de un equipo
+GET {{host}}/equipos/FC%20Barcelona
+Authorization: Bearer {{token}}

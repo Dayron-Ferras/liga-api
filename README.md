@@ -14,6 +14,8 @@ Sigue la estructura del curso: `routes → controllers → models`, validación 
    - `05_estadisticas_partido.sql` (solo jugadores de los equipos del partido, función de eliminar)
    - `06_correccion_datos_y_reglas.sql` (corrige datos inconsistentes y reglas; cada cambio explica cómo deshacerlo)
    - `07_usuarios.sql` (rol obligatorio y válido, nombres únicos, siempre debe quedar un ADMIN)
+   - `08_fusion_barcelona.sql` (fusiona "Barcelona" dentro de "FC Barcelona"; explica sus reglas al inicio)
+   - `09_imagenes.sql` (columna `imagen` para equipos, futbolistas y estadios)
 
    **Haz una copia de seguridad antes del 06**, porque modifica datos:
    `C:\yoo\programas\bin\pg_dump -U postgres -F c -f backup_antes_06.backup proyecto2`
@@ -38,6 +40,12 @@ Sigue la estructura del curso: `routes → controllers → models`, validación 
 | `/reportes/enviar` | Envía un reporte en PDF por correo (máx. 10 por usuario y hora) |
 
 Eliminar un equipo, estadio o temporada con partidos registrados, o un jugador con estadísticas en partidos, devuelve **409**: el historial no se borra.
+
+## Imágenes
+- `PUT /equipos/:nombre/imagen`, `/futbolistas/:id/imagen` y `/estadios/:nombre/imagen` (solo ADMIN) suben o reemplazan la imagen; `DELETE` en la misma ruta la quita. Se envía como `multipart/form-data` con el campo `imagen` (PNG, JPG o WEBP, máx. 2 MB).
+- Los `GET` de esos módulos devuelven `imagen_url` (por ejemplo `/imagenes/ab12….png`, o `null`). Para mostrarla: `<img src="http://localhost:1234{imagen_url}">`. Las imágenes son públicas porque un `<img>` no puede enviar el token.
+- El tipo se comprueba por el contenido real del archivo (no por su nombre ni su extensión); SVG y GIF no se aceptan. Los archivos se guardan con nombre aleatorio en `uploads/` y la API borra del disco la imagen anterior al reemplazarla. Al arrancar limpia las imágenes que ya no usa nadie.
+- Requiere ejecutar `sql/09_imagenes.sql` (añade la columna `imagen`, nula por defecto).
 
 ## Reportes, PDF y correo
 - **Reportes** (cada uno cruza varias tablas): `posiciones` (equipo + partidos + temporada, `?temporada=`), `all-stars` (once ideal con las tablas por posición), `estado-equipo` (`?equipo=`: ficha, entrenador, plantilla, balance y partidos; `?temporada=` opcional) y `partidos` (los mismos filtros que `GET /partidos`).

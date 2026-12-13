@@ -49,8 +49,9 @@ export class ReporteModel {
   // Ficha del equipo (nombre sin distinguir mayúsculas) con entrenador, plantilla y partidos
   static async estadoEquipo (nombre, idTemporada) {
     const { rows: eq } = await pool.query('SELECT * FROM equipo WHERE lower(nombre_equipo) = lower($1)', [nombre])
-    const equipo = eq[0]
-    if (!equipo) return null
+    if (!eq[0]) return null
+    const { imagen, ...datosEquipo } = eq[0]
+    const equipo = { ...datosEquipo, imagen_url: imagen ? `/imagenes/${imagen}` : null }
 
     const { rows: ent } = await pool.query(
       `SELECT f.id_futbolista, f.nombre, e.${ANIOS} AS anios_exp
