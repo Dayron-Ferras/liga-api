@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Liga</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Modal de Login -->
+    <div id="login-modal" class="modal">
+        <div class="modal-content">
+            <h2>Iniciar Sesión</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="email">Nombre de usuario</label>
+                    <input type="text" id="email" name="email" placeholder="Ej.: Dayron" autocomplete="username" required>
+                    <span class="error-msg" id="error-email"></span>
+                </div>
+                <div class="form-group">
+                    <label for="password">Contraseña</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="current-password" required>
+                        <button type="button" id="toggle-password" class="toggle-password" aria-label="Mostrar contraseña">Mostrar</button>
+                    </div>
+                    <span class="error-msg" id="error-password"></span>
+                </div>
+                <label class="recordar-sesion">
+                    <input type="checkbox" id="recordar-sesion">
+                    Mantener abierta la sesión
+                </label>
+                <button type="submit" id="btn-entrar" class="btn-primario btn-login">Entrar</button>
+                <div id="login-error" class="login-error" aria-live="polite"></div>
+                <button type="button" id="btn-invitado" class="btn-secundario btn-invitado hidden">Continuar sin iniciar sesión</button>
+            </form>
+            <div class="cuentas-demo">
+                <p><strong>Acceso seguro</strong><br>Usa el nombre y contraseña registrados en la base de datos.</p>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <h1>La Liga</h1>
+        <nav aria-label="Navegación principal">
+            <ul>
+                <li><a href="#" class="nav-link active" data-target="proximos-partidos">Próximos Partidos</a></li>
+                <li><a href="#" class="nav-link" data-target="posiciones">Clasificación</a></li>
+                <li><a href="#" class="nav-link" data-target="goleadores">Goleadores</a></li>
+                <li><a href="#" class="nav-link" data-target="asistencias">Asistentes</a></li>
+                <li><a href="#" class="nav-link" data-target="once-inicial">Once inicial</a></li>
+                <li><a href="#" class="nav-link" data-target="jugadores">Jugadores</a></li>
+                <li><a href="#" class="nav-link" data-target="reportes">Reportes</a></li>
+                <li><a href="#" id="nav-administracion" class="nav-link hidden" data-target="administracion">Administración</a></li>
+                <li><label class="selector-idioma"><span class="sr-only">Idioma</span><select id="selector-idioma" aria-label="Idioma"><option value="es">Español</option><option value="en">English</option></select></label></li>
+                <li><span id="user-info" class="user-info hidden"></span></li>
+                <li><button id="btn-logout" class="btn-logout hidden">Cerrar Sesión</button></li>
+                <li><span id="acceso-error" class="acceso-error" aria-live="polite"></span></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div id="aviso-estado" class="aviso-estado hidden" role="alert">
+        <span id="aviso-texto"></span>
+        <button type="button" id="aviso-cerrar" aria-label="Cerrar aviso">×</button>
+    </div>
+
+    <main>
+        <!-- 1. SECCIÓN: Próximos Partidos -->
+        <section id="proximos-partidos" class="tab-content active">
+            <h2>Próximos Partidos</h2>
+            <div class="control-jornadas" aria-label="Navegador de jornadas">
+                <button type="button" id="jornada-anterior" class="btn-secundario" aria-label="Jornada anterior">← Jornada anterior</button>
+                <strong id="jornada-actual">Jornada 1</strong>
+                <button type="button" id="jornada-siguiente" class="btn-secundario" aria-label="Jornada siguiente">Jornada siguiente →</button>
+            </div>
+            <div id="contenedor-partidos">
+                <p class="cargando">Cargando partidos...</p>
+            </div>
+        </section>
+
+        <!-- 2. SECCIÓN: Tabla de Posiciones -->
+        <section id="posiciones" class="tab-content hidden">
+            <h2>Tabla de Posiciones</h2>
+            <table>
+                <caption>Clasificación de la temporada regular</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Escudo</th>
+                        <th scope="col">Pos</th>
+                        <th scope="col">Equipo</th>
+                        <th scope="col">PJ</th>
+                        <th scope="col">G</th>
+                        <th scope="col">E</th>
+                        <th scope="col">P</th>
+                        <th scope="col">Pts</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-cuerpo"></tbody>
+            </table>
+            <div id="detalle-equipo-clasificacion" class="detalle-equipo" hidden></div>
+        </section>
+
+        <dialog id="ventana-detalle-equipo" class="ventana-detalle" aria-labelledby="titulo-detalle-equipo">
+            <div id="contenido-detalle-equipo" class="contenido-detalle-equipo">
+                <p class="cargando">Cargando datos del equipo...</p>
+            </div>
+        </dialog>
+
+        <section id="goleadores" class="tab-content hidden">
+            <h2>Máximos Goleadores</h2>
+            <table>
+                <thead><tr><th>Pos</th><th>Jugador</th><th>Equipo</th><th>Goles</th></tr></thead>
+                <tbody id="tabla-goleadores"><tr><td colspan="4" style="text-align:center;">Cargando...</td></tr></tbody>
+            </table>
+        </section>
+
+        <section id="asistencias" class="tab-content hidden">
+            <h2>Máximos Asistentes</h2>
+            <table>
+                <thead><tr><th>Pos</th><th>Jugador</th><th>Equipo</th><th>Asistencias</th></tr></thead>
+                <tbody id="tabla-asistencias"><tr><td colspan="4" style="text-align:center;">Cargando...</td></tr></tbody>
+            </table>
+        </section>
+
+        <section id="once-inicial" class="tab-content hidden">
+            <h2>Once inicial</h2>
+            <p class="once-subtitulo">Los mejores jugadores de cada posición (formación 1-4-3-3), según goles + asistencias.</p>
+            <p id="once-estado" class="error-carga hidden" aria-live="polite"></p>
+            <div id="campo-once" class="campo-once">
+                <div class="linea-posiciones linea-porteros" data-posicion="PORTERO">
+                    <div class="slot-jugador"><strong>Portero</strong><span>Por definir</span></div>
+                </div>
+                <div class="linea-posiciones linea-defensas" data-posicion="DEFENSA"></div>
+                <div class="linea-posiciones linea-mediocampistas" data-posicion="CENTROCAMPISTA"></div>
+                <div class="linea-posiciones linea-delanteros" data-posicion="DELANTERO"></div>
+            </div>
+        </section>
+
+        <section id="jugadores" class="tab-content hidden">
+            <h2>Buscar Jugadores</h2>
+            <form id="filtros-jugadores" class="filtros-jugadores">
+                <label>Nombre<input type="search" id="buscar-nombre" placeholder="Ej.: Vinícius" list="sugerencias-jugadores" autocomplete="off"><datalist id="sugerencias-jugadores"></datalist></label>
+                <label>Posición<select id="buscar-posicion"><option value="">Todas las posiciones</option></select></label>
+                <label>Equipo<select id="buscar-equipo"><option value="">Todos los equipos</option></select></label>
+                <button type="reset" class="btn-primario">Limpiar filtros</button>
+            </form>
+            <div id="contenedor-jugadores" class="grid-jugadores" aria-live="polite">
+                <p class="cargando">Cargando jugadores...</p>
+            </div>
+        </section>
+
+        <!-- Páginas de error -->
+        <section id="error-404" class="tab-content hidden pagina-error" aria-labelledby="titulo-404">
+            <p class="codigo-error" aria-hidden="true">404</p>
+            <h2 id="titulo-404">Página no encontrada</h2>
+            <p>La dirección que buscas no existe en La Liga. Puede que el enlace esté mal escrito o que la página se haya movido.</p>
+            <a href="#/proximos-partidos" class="btn-primario">Volver al inicio</a>
+        </section>
+
+        <section id="error-403" class="tab-content hidden pagina-error" aria-labelledby="titulo-403">
+            <p class="codigo-error" aria-hidden="true">403</p>
+            <h2 id="titulo-403">Acceso denegado</h2>
+            <p>No tienes permisos para ver esta página. El panel de Administración es solo para cuentas con rol de administrador.</p>
+            <a href="#/proximos-partidos" class="btn-primario">Volver al inicio</a>
+        </section>
+
+        <!-- Reportes: USER y ADMIN -->
+        <section id="reportes" class="tab-content hidden">
+            <h2>Reportes</h2>
+            <p class="texto-reglas">Consulta los reportes de la liga, descárgalos en PDF o envíalos por correo electrónico.</p>
+
+            <form id="form-reporte" class="form-admin form-reporte" novalidate>
+                <label>Reporte
+                    <select id="reporte-tipo">
+                        <option value="posiciones">Tabla de posiciones</option>
+                        <option value="all-stars">Once ideal (All-Stars)</option>
+                        <option value="estado-equipo">Estado de un equipo</option>
+                        <option value="partidos">Partidos</option>
+                    </select>
+                </label>
+                <label data-reporte-param="posiciones estado-equipo partidos">Temporada
+                    <select id="reporte-temporada"><option value="">Sin especificar</option></select>
+                </label>
+                <label data-reporte-param="estado-equipo partidos">Equipo
+                    <input type="text" id="reporte-equipo" list="lista-equipos-reporte" maxlength="50" autocomplete="off" placeholder="Escribe para buscar...">
+                </label>
+                <label data-reporte-param="partidos">Rival (opcional, requiere equipo)
+                    <input type="text" id="reporte-rival" list="lista-equipos-reporte" maxlength="50" autocomplete="off" placeholder="Escribe para buscar...">
+                </label>
+                <label data-reporte-param="partidos">Desde<input type="date" id="reporte-desde"></label>
+                <label data-reporte-param="partidos">Hasta<input type="date" id="reporte-hasta"></label>
+                <label>Idioma del PDF
+                    <select id="reporte-idioma"><option value="es">Español</option><option value="en">English</option></select>
+                </label>
+                <datalist id="lista-equipos-reporte"></datalist>
+                <div class="form-acciones">
+                    <button type="submit" class="btn-primario">Ver reporte</button>
+                    <button type="button" id="reporte-pdf" class="btn-secundario">Descargar PDF</button>
+                </div>
+            </form>
+            <p id="reporte-estado" class="estado-gestion" aria-live="polite"></p>
+            <div id="reporte-resultado" class="tabla-gestion reporte-resultado"></div>
+
+            <form id="form-correo" class="form-admin form-correo" novalidate>
+                <h3 class="campo-ancho">Enviar por correo</h3>
+                <label>Correo del destinatario<input type="email" id="correo-destinatario" maxlength="120" placeholder="nombre@dominio.com" autocomplete="email"></label>
+                <label>Asunto (opcional)<input type="text" id="correo-asunto" maxlength="120"></label>
+                <label class="campo-ancho">Mensaje (opcional)
+                    <textarea id="correo-mensaje" maxlength="1000" rows="4"></textarea>
+                    <span id="correo-contador" class="contador">0 / 1000</span>
+                </label>
+                <div class="form-acciones">
+                    <button type="submit" class="btn-primario">Enviar PDF por correo</button>
+                </div>
+            </form>
+            <p id="correo-estado" class="estado-gestion" aria-live="polite"></p>
+        </section>
+
+        <!-- Solo visible para ADMIN -->
+        <section id="administracion" class="tab-content hidden">
+            <h2>Panel de Administración</h2>
+
+            <div class="panel-admin">
+                <p>Actualiza los datos deportivos obtenidos desde la API.</p>
+                <button id="btn-simular" class="btn-primario">Actualizar Datos</button>
+                <span id="estado-actualizacion" class="estado-actualizacion" aria-live="polite"></span>
+            </div>
+
+            <nav class="admin-subnav" aria-label="Gestión administrativa">
+                <button type="button" class="admin-subtab active" data-admin-panel="gestion-usuarios">Usuarios</button>
+                <button type="button" class="admin-subtab" data-admin-panel="gestion-equipos">Equipos</button>
+                <button type="button" class="admin-subtab" data-admin-panel="gestion-estadios">Estadios</button>
+                <button type="button" class="admin-subtab" data-admin-panel="gestion-temporadas">Temporadas</button>
+                <button type="button" class="admin-subtab" data-admin-panel="gestion-partidos">Partidos</button>
+                <button type="button" class="admin-subtab" data-admin-panel="gestion-jugadores">Jugadores</button>
+                <button type="button" class="admin-subtab" data-admin-panel="gestion-entrenadores">Entrenadores</button>
+                <button type="button" class="admin-subtab" data-admin-panel="gestion-estadisticas">Estadísticas</button>
+                <button type="button" class="admin-subtab" data-admin-panel="gestion-password">Contraseña</button>
+            </nav>
+
+            <div id="gestion-usuarios" class="panel-gestion">
+                <h3>Usuarios</h3>
+                <p class="texto-reglas">Nombre de 3 a 50 caracteres (letras, números, espacios y . _ @ -), único. Contraseña de 8 a 100 caracteres. Debe existir siempre al menos un administrador y no puedes eliminar tu propia cuenta.</p>
+                <form id="form-usuario" class="form-admin">
+                    <label>Nombre<input type="text" id="usuario-nombre" minlength="3" maxlength="50" required></label>
+                    <label>Contraseña<input type="password" id="usuario-contrasena" minlength="8" maxlength="100" autocomplete="new-password"></label>
+                    <label>Rol<select id="usuario-rol"><option value="USER">Usuario</option><option value="ADMIN">Administrador</option></select></label>
+                    <div class="form-acciones">
+                        <button type="submit" class="btn-primario">Guardar usuario</button>
+                        <button type="reset" class="btn-secundario">Cancelar</button>
+                    </div>
+                </form>
+                <p id="estado-usuarios" class="estado-gestion" aria-live="polite"></p>
+                <div id="tabla-usuarios" class="tabla-gestion"></div>
+            </div>
+
+            <div id="gestion-equipos" class="panel-gestion hidden">
+                <h3>Equipos</h3>
+                <p class="texto-reglas">Nombre, provincia y mascota obligatorios. Los campeonatos ganados no pueden superar los participados. Un equipo con partidos registrados no se puede eliminar.</p>
+                <form id="form-equipo-admin" class="form-admin">
+                    <label>Nombre<input type="text" id="equipo-nombre" maxlength="50" required></label>
+                    <label>Provincia<input type="text" id="equipo-provincia" maxlength="50" required></label>
+                    <label>Mascota<input type="text" id="equipo-mascota" maxlength="50" required></label>
+                    <label>Campeonatos participados<input type="number" id="equipo-participaciones" min="0" value="0" required></label>
+                    <label>Campeonatos ganados<input type="number" id="equipo-ganados" min="0" value="0" required></label>
+                    <div class="form-acciones">
+                        <button type="submit" class="btn-primario">Guardar equipo</button>
+                        <button type="reset" class="btn-secundario">Cancelar</button>
+                    </div>
+                </form>
+                <p id="estado-equipos-admin" class="estado-gestion" aria-live="polite"></p>
+                <div id="tabla-equipos-admin" class="tabla-gestion"></div>
+            </div>
+
+            <div id="gestion-estadios" class="panel-gestion hidden">
+                <h3>Estadios</h3>
+                <p class="texto-reglas">Un estadio utilizado en partidos no se puede eliminar.</p>
+                <form id="form-estadio" class="form-admin">
+                    <label>Nombre<input type="text" id="estadio-nombre" maxlength="50" required></label>
+                    <label>Capacidad máxima<input type="number" id="estadio-capacidad" min="1" step="1" placeholder="Ej.: 50000" required></label>
+                    <label>Audiencia total<input type="number" id="estadio-audiencia" min="0" value="0"></label>
+                    <div class="form-acciones">
+                        <button type="submit" class="btn-primario">Guardar estadio</button>
+                        <button type="reset" class="btn-secundario">Cancelar</button>
+                    </div>
+                </form>
+                <p id="estado-estadios" class="estado-gestion" aria-live="polite"></p>
+                <div id="tabla-estadios" class="tabla-gestion"></div>
+            </div>
+
+            <div id="gestion-temporadas" class="panel-gestion hidden">
+                <h3>Temporadas</h3>
+                <p class="texto-reglas">La fecha de fin no puede ser anterior a la de inicio. Una temporada con partidos no se puede eliminar.</p>
+                <form id="form-temporada" class="form-admin">
+                    <label>ID de temporada<input type="number" id="temporada-id" min="1" required></label>
+                    <label>Fecha de inicio<input type="date" id="temporada-inicio" required></label>
+                    <label>Fecha de fin<input type="date" id="temporada-fin" required></label>
+                    <div class="form-acciones">
+                        <button type="submit" class="btn-primario">Guardar temporada</button>
+                        <button type="reset" class="btn-secundario">Cancelar</button>
+                    </div>
+                </form>
+                <p id="estado-temporadas" class="estado-gestion" aria-live="polite"></p>
+                <div id="tabla-temporadas" class="tabla-gestion"></div>
+            </div>
+
+            <div id="gestion-partidos" class="panel-gestion hidden">
+                <h3>Partidos</h3>
+                <p class="texto-reglas">Cada partido requiere una temporada, un estadio y dos equipos diferentes; la fecha debe estar dentro de la temporada. Goles y asistencias no pueden ser negativos y las asistencias de un equipo no pueden superar a sus goles. Las asistencias del partido son el tope que podrás repartir entre sus jugadores en la pestaña Estadísticas. Al eliminar un partido se eliminan también sus estadísticas por jugador.</p>
+                <form id="form-nuevo-partido" class="form-admin">
+                    <label>ID del partido<input type="text" id="partido-id" maxlength="20" placeholder="Ej.: PART20" required></label>
+                    <label>Equipo local<select id="partido-equipo-local" required><option value="">Cargando equipos...</option></select></label>
+                    <label>Equipo visitante<select id="partido-equipo-visitante" required><option value="">Cargando equipos...</option></select></label>
+                    <label>Temporada<select id="partido-temporada" required><option value="">Cargando temporadas...</option></select></label>
+                    <label>Fecha<input type="date" id="partido-fecha" required></label>
+                    <label>Estadio<select id="partido-estadio" required><option value="">Cargando estadios...</option></select></label>
+                    <label>Goles local<input type="number" id="partido-goles-local" min="0" value="0" required></label>
+                    <label>Goles visitante<input type="number" id="partido-goles-visitante" min="0" value="0" required></label>
+                    <label>Asistencias local<input type="number" id="partido-asistencias-local" min="0" value="0" required></label>
+                    <label>Asistencias visitante<input type="number" id="partido-asistencias-visitante" min="0" value="0" required></label>
+                    <div class="form-acciones">
+                        <button type="submit" class="btn-primario">Guardar partido</button>
+                        <button type="reset" class="btn-secundario">Cancelar</button>
+                    </div>
+                </form>
+                <p id="estado-partidos" class="estado-gestion" aria-live="polite"></p>
+                <div id="tabla-partidos" class="tabla-gestion"></div>
+            </div>
+
+            <div id="gestion-jugadores" class="panel-gestion hidden">
+                <h3>Jugadores</h3>
+                <p class="texto-reglas">Número de camiseta de 1 a 99, sin repetir dentro del equipo. Edad de 1 a 100. Las estadísticas propias dependen de la posición. No se puede eliminar un jugador con estadísticas en partidos.</p>
+                <form id="form-jugador" class="form-admin">
+                    <label>ID<input type="text" id="jugador-id" maxlength="20" required></label>
+                    <label>Nombre<input type="text" id="jugador-nombre" maxlength="100" required></label>
+                    <label>Número<input type="number" id="jugador-numero" min="1" max="99" required></label>
+                    <label>Edad<input type="number" id="jugador-edad" min="1" max="100" required></label>
+                    <label>Equipo<select id="jugador-equipo" required></select></label>
+                    <label>Posición<select id="jugador-posicion"><option value="DELANTERO">Delantero</option><option value="CENTROCAMPISTA">Centrocampista</option><option value="DEFENSA">Defensa</option><option value="PORTERO">Portero</option></select></label>
+                    <label>Partidos jugados<input type="number" id="jugador-partidos" min="0" value="0"></label>
+                    <label>Goles<input type="number" id="jugador-goles" min="0" value="0"></label>
+                    <label>Asistencias<input type="number" id="jugador-asistencias" min="0" value="0"></label>
+                    <div id="jugador-extra" class="form-admin-extra"></div>
+                    <div class="form-acciones">
+                        <button type="submit" class="btn-primario">Guardar jugador</button>
+                        <button type="reset" class="btn-secundario">Cancelar</button>
+                    </div>
+                </form>
+                <p id="estado-jugadores-admin" class="estado-gestion" aria-live="polite"></p>
+                <div id="tabla-jugadores-admin" class="tabla-gestion"></div>
+            </div>
+
+            <div id="gestion-entrenadores" class="panel-gestion hidden">
+                <h3>Entrenadores</h3>
+                <form id="form-entrenador" class="form-admin">
+                    <label>ID<input type="text" id="entrenador-id" maxlength="20" required></label>
+                    <label>Nombre<input type="text" id="entrenador-nombre" maxlength="100" required></label>
+                    <label>Edad<input type="number" id="entrenador-edad" min="1" max="100" required></label>
+                    <label>Equipo<select id="entrenador-equipo" required></select></label>
+                    <label>Años de experiencia<input type="number" id="entrenador-experiencia" min="0" max="80" value="0"></label>
+                    <div class="form-acciones">
+                        <button type="submit" class="btn-primario">Guardar entrenador</button>
+                        <button type="reset" class="btn-secundario">Cancelar</button>
+                    </div>
+                </form>
+                <p id="estado-entrenadores" class="estado-gestion" aria-live="polite"></p>
+                <div id="tabla-entrenadores" class="tabla-gestion"></div>
+            </div>
+
+            <div id="gestion-estadisticas" class="panel-gestion hidden">
+                <h3>Estadísticas por partido</h3>
+                <p class="texto-reglas">El futbolista debe pertenecer a uno de los dos equipos del partido. Los goles de los jugadores de un equipo no pueden superar los goles del equipo en el partido, ni sus asistencias las que el partido registra para ese equipo (se editan en la pestaña Partidos).</p>
+                <form id="form-estadistica" class="form-admin">
+                    <label>Partido<select id="estadistica-partido" required></select></label>
+                    <label>Futbolista<select id="estadistica-futbolista" required></select></label>
+                    <label>Goles<input type="number" id="estadistica-goles" min="0" value="0" required></label>
+                    <label>Asistencias<input type="number" id="estadistica-asistencias" min="0" value="0" required></label>
+                    <div class="form-acciones">
+                        <button type="submit" class="btn-primario">Guardar estadística</button>
+                        <button type="reset" class="btn-secundario">Cancelar</button>
+                    </div>
+                </form>
+                <p id="estado-estadisticas" class="estado-gestion" aria-live="polite"></p>
+                <div id="tabla-estadisticas" class="tabla-gestion"></div>
+            </div>
+
+            <div id="gestion-password" class="panel-gestion hidden">
+                <h3>Cambiar contraseña propia</h3>
+                <p class="texto-reglas">La contraseña nueva debe tener entre 8 y 100 caracteres y ser distinta de la actual.</p>
+                <form id="form-password" class="form-admin">
+                    <label>Contraseña actual<input type="password" id="password-actual" autocomplete="current-password" required></label>
+                    <label>Contraseña nueva<input type="password" id="password-nueva" minlength="8" maxlength="100" autocomplete="new-password" required></label>
+                    <div class="form-acciones">
+                        <button type="submit" class="btn-primario">Cambiar contraseña</button>
+                    </div>
+                </form>
+                <p id="estado-password" class="estado-gestion" aria-live="polite"></p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 La Liga. Todos los derechos reservados.</p>
+    </footer>
+
+    <script src="i18n.js"></script>
+    <script src="script.js"></script>
+    <script src="equipos.js"></script>
+    <script src="admin.js"></script>
+    <script src="reportes.js"></script>
+</body>
+</html>

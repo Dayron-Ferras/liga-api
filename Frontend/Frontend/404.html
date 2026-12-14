@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 · La Liga</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <main>
+        <section class="tab-content active pagina-error">
+            <p class="codigo-error">404</p>
+            <h2 id="titulo">Página no encontrada</h2>
+            <p id="texto">La dirección que buscas no existe en La Liga. Puede que el enlace esté mal escrito o que la página se haya movido.</p>
+            <a id="volver" href="/" class="btn-primario">Volver al inicio</a>
+        </section>
+    </main>
+    <script>
+        // Misma preferencia de idioma que la aplicación (se guarda al elegirlo en el selector de la cabecera)
+        (function () {
+            var en = false;
+            try { en = localStorage.getItem('ligaIdioma') === 'en'; } catch (e) { /* ignorar */ }
+            if (!en) return;
+            document.documentElement.lang = 'en';
+            document.getElementById('titulo').textContent = 'Page not found';
+            document.getElementById('texto').textContent = 'The address you are looking for does not exist in La Liga. The link may be mistyped or the page may have moved.';
+            document.getElementById('volver').textContent = 'Back to home';
+        })();
+    </script>
+</body>
+</html>
