@@ -1,11 +1,14 @@
 import { pool } from '../config/db.js'
+import { urlImagenSql } from '../utils/imagenes.js'
+
+const IMAGEN_URL = urlImagenSql('imagen')
 
 // Usa las funciones SQL que ya existen en la BD (inserta_equipo, actualiza_equipo, elimina_equipo),
 // igual que hacía la app de Java, y consultas parametrizadas ($1, $2...) contra inyección SQL.
 export class EquipoModel {
   static async getAll ({ provincia } = {}) {
     const params = []
-    let sql = 'SELECT nombre_equipo, campeonatos_participados, campeonatos_ganados, mascota, provincia FROM equipo'
+    let sql = `SELECT nombre_equipo, campeonatos_participados, campeonatos_ganados, mascota, provincia, ${IMAGEN_URL} FROM equipo`
     if (provincia) {
       params.push(provincia)
       sql += ' WHERE provincia ILIKE $1'
@@ -17,7 +20,7 @@ export class EquipoModel {
 
   static async getByNombre (nombre) {
     const { rows } = await pool.query(
-      'SELECT nombre_equipo, campeonatos_participados, campeonatos_ganados, mascota, provincia FROM equipo WHERE nombre_equipo = $1',
+      `SELECT nombre_equipo, campeonatos_participados, campeonatos_ganados, mascota, provincia, ${IMAGEN_URL} FROM equipo WHERE nombre_equipo = $1`,
       [nombre]
     )
     return rows[0] ?? null

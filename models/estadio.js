@@ -1,7 +1,8 @@
 import { pool } from '../config/db.js'
+import { urlImagenSql } from '../utils/imagenes.js'
 
 const SELECT = `
-  SELECT e.nombre, e.capacidad_max, e.audiencia_total,
+  SELECT e.nombre, e.capacidad_max, e.audiencia_total, ${urlImagenSql('e.imagen')},
          COUNT(ep.id_partido)::int AS total_partidos
   FROM estadio e
   LEFT JOIN estadio_partido ep ON ep.nombre_estadio = e.nombre`

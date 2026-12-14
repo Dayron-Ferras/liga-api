@@ -1,4 +1,5 @@
 import { pool } from '../config/db.js'
+import { urlImagenSql } from '../utils/imagenes.js'
 import { enTransaccion } from '../utils/transaction.js'
 
 // La columna de años de experiencia se llama "aÑos_exp" en la BD; se escribe con escape Unicode
@@ -6,7 +7,7 @@ import { enTransaccion } from '../utils/transaction.js'
 const ANIOS = 'U&"a\\00D1os_exp"'
 
 const SELECT_LISTA = `
-  SELECT f.id_futbolista, f.nombre, f.numero, f.edad, f.tipo, f.id_equipo,
+  SELECT f.id_futbolista, f.nombre, f.numero, f.edad, f.tipo, f.id_equipo, ${urlImagenSql('f.imagen')},
          j.posicion, j.partidos_jugados, j.goles, j.asistencias,
          CASE WHEN j.id_futbolista IS NULL THEN NULL
               WHEN COALESCE(j.partidos_jugados, 0) > 0 THEN round(j.goles::numeric / j.partidos_jugados, 2)::float8
@@ -17,7 +18,7 @@ const SELECT_LISTA = `
   LEFT JOIN entrenador e ON e.id_futbolista = f.id_futbolista`
 
 const SELECT_DETALLE = `
-  SELECT f.id_futbolista, f.nombre, f.numero, f.edad, f.tipo, f.id_equipo,
+  SELECT f.id_futbolista, f.nombre, f.numero, f.edad, f.tipo, f.id_equipo, ${urlImagenSql('f.imagen')},
          j.posicion, j.partidos_jugados, j.goles, j.asistencias,
          CASE WHEN j.id_futbolista IS NULL THEN NULL
               WHEN COALESCE(j.partidos_jugados, 0) > 0 THEN round(j.goles::numeric / j.partidos_jugados, 2)::float8
